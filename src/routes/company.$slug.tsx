@@ -176,7 +176,7 @@ export const Route = createFileRoute("/company/$slug")({
   // Legacy WordPress URLs (template placeholders like "{{vcompany.name}}-c4404",
   // "dfd.name") must never render content. Anything else is resolved in the
   // loader, which knows the company's canonical name-based slug.
-  beforeLoad: ({ params }) => {
+  beforeLoad: ({ params, search }) => {
     const legacy = classifyLegacyPath(`/company/${params.slug}`);
     const token = legacy ? extractRegistryToken(params.slug) : null;
     if (legacy && !token) {
@@ -187,12 +187,14 @@ export const Route = createFileRoute("/company/$slug")({
       throw redirect({
         to: "/company/$slug",
         params: { slug: normalizeCompanySlug(token) },
+        // Keep a pre-selected product (e.g. links from BusinessHub.cy) across the redirect.
+        search,
         statusCode: 301,
         replace: true,
       });
     }
   },
-  loader: async ({ params, context }) => {
+  loader: async ({ params, context, location }) => {
     let data: Awaited<ReturnType<typeof getCompanyBySlug>>;
     try {
       data = await context.queryClient.ensureQueryData(companyQueryOptions(params.slug));
@@ -211,6 +213,8 @@ export const Route = createFileRoute("/company/$slug")({
       throw redirect({
         to: "/company/$slug",
         params: { slug: redirectTo },
+        // Keep a pre-selected product (e.g. links from BusinessHub.cy) across the redirect.
+        search: location.search as { product?: string },
         statusCode: 301,
         replace: true,
       });
