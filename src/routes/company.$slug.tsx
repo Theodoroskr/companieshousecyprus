@@ -3,6 +3,7 @@ import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Building2, CalendarDays, CircleHelp, FileCheck2, Info, Lock, MapPin, Network, Receipt, ShieldCheck, Star, Users } from "lucide-react";
 import { getCompanyBySlug, getRelatedCompanies, getSimilarCompanies } from "@/lib/companies.functions";
 import { AddToCartButton } from "@/components/add-to-cart-button";
+import { BusinessHubCallout } from "@/components/businesshub-link";
 import { Button } from "@/components/ui/button";
 import { ScreeningStatusBadge } from "@/components/screening/ScreeningStatus";
 import { PRODUCTS, formatPrice } from "@/lib/products";
@@ -889,6 +890,12 @@ function CompanyPage() {
           </section>
 
           <RelatedCompanies slug={company.slug} />
+
+          <BusinessHubCallout
+            title="Cyprus business news and licensed entities"
+            body={`Following ${company.name} or its sector? BusinessHub.cy publishes daily Cyprus business news, CySEC and Central Bank licence information, and official economy, property and trade data.`}
+            cta="Read Cyprus business news on BusinessHub.cy"
+          />
 
           {similar.length > 0 && (
             <section className="rounded-xl border bg-card p-6 shadow-panel">

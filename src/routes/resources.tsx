@@ -18,6 +18,7 @@ import {
   statisticTotal as total,
   type StatisticSeriesKey,
 } from "@/lib/registry-statistics";
+import { BusinessHubCallout } from "@/components/businesshub-link";
 
 const TITLE = "Registry statistics & resources — Companies House Cyprus";
 const DESCRIPTION =
@@ -222,6 +223,13 @@ function ResourcesPage() {
             Figures cover 1 January – 31 July 2026 and are published monthly.
           </p>
         </section>
+
+        <BusinessHubCallout
+          className="mt-12"
+          title="Beyond registrations: the wider Cyprus economy"
+          body="For daily Cyprus business news and official economy, property and trade data that put these registration trends in context, read BusinessHub.cy."
+          cta="Explore Cyprus economic data on BusinessHub.cy"
+        />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Mail } from "lucide-react";
+import { ArrowUpRight, Heart, Mail } from "lucide-react";
+import { BUSINESSHUB_URL } from "@/components/businesshub-link";
 import { PRODUCTS } from "@/lib/products";
 import { REGISTRY_LANDINGS } from "@/lib/seo/registry-landings";
 import logoAsset from "@/assets/logo.png.asset.json";
@@ -162,6 +163,17 @@ export function SiteFooter() {
               <Link to="/privacy" className="text-muted-foreground hover:text-foreground">
                 Privacy policy
               </Link>
+            </li>
+            <li>
+              <a
+                href={BUSINESSHUB_URL}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+              >
+                BusinessHub.cy — Cyprus business news
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
             </li>
             <li>
               <Link to="/auth" activeOptions={{ exact: true, includeSearch: false }} className="text-muted-foreground hover:text-foreground">

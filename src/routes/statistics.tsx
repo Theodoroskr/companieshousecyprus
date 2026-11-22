@@ -37,6 +37,7 @@ import {
 } from "@/lib/registry-statistics";
 import { SITE_URL } from "@/lib/seo/registry-landings";
 import { toast } from "sonner";
+import { BusinessHubCallout } from "@/components/businesshub-link";
 
 const PAGE_URL = `${SITE_URL}/statistics`;
 const TITLE = "Cyprus registry statistics — free dashboard | Companies House Cyprus";
@@ -365,6 +366,13 @@ function StatisticsPage() {
             ))}
           </div>
         </section>
+
+        <BusinessHubCallout
+          className="mt-12"
+          title="Beyond registrations: the wider Cyprus economy"
+          body="For daily Cyprus business news and official economy, property and trade data that put these registration trends in context, read BusinessHub.cy."
+          cta="Explore Cyprus economic data on BusinessHub.cy"
+        />
 
         <p className="mt-8 text-xs text-muted-foreground">
           Source: Department of Registrar of Companies and Intellectual Property, Cyprus.
