@@ -374,8 +374,10 @@ export const listCompaniesByDistrict = createServerFn({ method: "GET" })
           { count: "exact" },
         )
         // District arrives from URLs in lowercase ("limassol"); stored values
-        // are capitalised ("Limassol"), so match case-insensitively.
-        .ilike("district_en", district)
+        // are capitalised ("Limassol"). Match exactly on the capitalised form so
+        // the (district_en, name) index is used — ilike forced a full-table scan
+        // and sort that timed out under crawler load (Search Console 5xx).
+        .eq("district_en", district.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()))
         .order("name", { ascending: true })
         .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
       return { rows: (res.data ?? []) as CompanyListItem[], count: res.count ?? 0 };
