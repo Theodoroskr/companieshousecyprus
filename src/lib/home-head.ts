@@ -9,12 +9,7 @@ export const HOME_TITLE =
   "Companies House Cyprus: Free Company Search & Certificates";
 
 export const HOME_DESCRIPTION =
-  "Companies House Cyprus: free company search by name or HE number, no account. Independent service for official certificates, delivered in 1–2 business days.";
-
-
-
-
-
+  "Search Cyprus companies by name or HE number free, without an account. Check status and registered office; order official certificates, company and credit reports.";
 
 export const HOME_CANONICAL_URL = "https://companieshousecyprus.com/";
 

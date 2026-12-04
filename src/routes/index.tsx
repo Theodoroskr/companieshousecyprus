@@ -170,18 +170,17 @@ function HomePage() {
           </span>
 
           <h1 className="mt-8 text-4xl font-bold leading-[1.12] tracking-tight text-primary-foreground md:text-5xl lg:text-6xl">
-            Companies House Cyprus: <span className="text-gradient-copper">free Cyprus company search, official documents delivered digitally.</span>
+            Companies House Cyprus: <span className="text-gradient-copper">Free Company Search</span>
           </h1>
 
 
 
 
           <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/80">
-            Companies House Cyprus — also searched as Cyprus Companies House — lets you search 571,000+ Cyprus
-            companies in plain English: no account, no fees, instant results. Check status, registry number and
-            registered office for any entity, then order official documents: certificates, Company Profile Reports,
-            Credit Reports and Sanctions Snapshots, delivered digitally in 1–2 business days (Sanctions Snapshots same
-            day). Independent service, not the Registrar.
+            Search Cyprus companies by name in English or Greek, or by HE number — free, without an account.
+            View company status, registration date and registered office from published Registrar data.
+            Order official certificates, Company Profile Reports and Credit Reports from the company page.
+            Independent service, not the Registrar.
           </p>
 
           <Link

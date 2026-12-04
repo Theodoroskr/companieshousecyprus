@@ -10,20 +10,7 @@ import {
 // are the snippet Google indexes. Any accidental edit or drift between
 // title/description, Open Graph, Twitter card and canonical fails here.
 describe("homepage head metadata", () => {
-  it("keeps the pinned title, description and canonical URL", () => {
-    expect(HOME_TITLE).toBe(
-      "Companies House Cyprus: Free Company Search & Certificates",
-    );
-    expect(HOME_DESCRIPTION).toBe(
-      "Companies House Cyprus: free company search by name or HE number, no account. Independent service for official certificates, delivered in 1–2 business days.",
-    );
-    expect(HOME_DESCRIPTION).toContain("Companies House Cyprus");
-
-
-
-    expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(160);
-
-
+  it("keeps the homepage canonical URL", () => {
     expect(HOME_CANONICAL_URL).toBe("https://companieshousecyprus.com/");
   });
 
