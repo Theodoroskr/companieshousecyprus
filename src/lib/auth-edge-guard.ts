@@ -6,7 +6,7 @@
  * submissions). CN traffic to the login surfaces is now hard-blocked (403) —
  * we have no legitimate CN user base.
  *
- * For HK we answer cookieless repeat direct hits with a tiny interstitial that
+ * For HK and SG we answer cookieless repeat direct hits with a tiny interstitial that
  * sets a cookie and reloads. Real browsers pass it in milliseconds;
  * script-only clients loop on the interstitial and never reach the app.
  */
@@ -20,7 +20,7 @@ const BLOCKED_COUNTRIES = new Set(["CN"]);
 const BLOCKED_PATHS = new Set(["/auth", "/auth/", "/login", "/login/"]);
 
 /** Countries whose cookieless direct hits get challenged. */
-const CHALLENGED_COUNTRIES = new Set(["HK"]);
+const CHALLENGED_COUNTRIES = new Set(["HK", "SG"]);
 
 const GUARDED_PATHS = new Set(["/auth", "/auth/", "/reset-password", "/reset-password/"]);
 

@@ -53,6 +53,34 @@ describe("auth edge guard", () => {
     }
   });
 
+  it("challenges repeat cookieless direct Singapore auth visits after three hits", () => {
+    for (let i = 0; i < 3; i++) {
+      expect(decideAuthGuard(req({ "cf-ipcountry": "SG", accept: "text/html" }), later(i))).toBe("allow");
+    }
+    expect(decideAuthGuard(req({ "cf-ipcountry": "SG", accept: "text/html" }), later(100))).toBe("challenge");
+  });
+
+  it("allows Singapore browsers with a valid challenge cookie", () => {
+    const cookie = `${AUTH_GUARD_COOKIE}=${guardToken(now)}`;
+    for (let i = 0; i < 10; i++) {
+      expect(decideAuthGuard(req({ "cf-ipcountry": "SG", accept: "text/html", cookie }), later(i))).toBe("allow");
+    }
+  });
+
+  it("allows Singapore internal navigation without a challenge", () => {
+    for (let i = 0; i < 10; i++) {
+      expect(decideAuthGuard(req({ "cf-ipcountry": "SG", accept: "text/html", referer: "https://companieshousecyprus.com/" }), later(i))).toBe("allow");
+    }
+  });
+
+  it("leaves Singapore public pages and auth submissions unaffected", () => {
+    for (let i = 0; i < 10; i++) {
+      expect(decideAuthGuard(req({ "cf-ipcountry": "SG", accept: "text/html" }, "/search"), later(i))).toBe("allow");
+      expect(decideAuthGuard(req({ "cf-ipcountry": "SG", accept: "text/html" }, "/auth", "POST"), later(i))).toBe("allow");
+      expect(decideAuthGuard(req({ "cf-ipcountry": "SG", "sec-fetch-dest": "script" }), later(i))).toBe("allow");
+    }
+  });
+
   it("challenges only once repeat cookieless hits exceed the threshold", () => {
     for (let i = 0; i < COOKIELESS_THRESHOLD; i++) {
       decideAuthGuard(req({ "cf-ipcountry": "HK", accept: "text/html" }), later(i));
