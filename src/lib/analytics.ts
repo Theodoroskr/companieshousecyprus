@@ -13,8 +13,33 @@ export type TrackedEvent =
   | "guide_download"
   | "search_start"
   | "search_result_click"
+  | "businesshub_click"
   | "purchase_completed";
 
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+/** Initialise once after hydration; GA4 enhanced measurement handles navigation. */
+export function initializeGoogleAnalytics() {
+  if (typeof window === "undefined" || window.gtag) return;
+  const measurementId = import.meta.env['VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY'];
+  if (typeof measurementId !== "string" || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
+  window.dataLayer = window.dataLayer ?? [];
+  window.gtag = function (..._args: unknown[]) {
+    window.dataLayer?.push(arguments);
+  };
+  window.gtag("set", "developer_id.dZjgwMW", true);
+  window.gtag("js", new Date());
+  window.gtag("config", measurementId);
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  document.head.appendChild(script);
+}
 
 export function trackEvent(event: TrackedEvent, params: Record<string, string | number | boolean> = {}) {
   if (typeof window === "undefined") return;
@@ -22,6 +47,9 @@ export function trackEvent(event: TrackedEvent, params: Record<string, string | 
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer ?? [];
   w.dataLayer.push(payload);
+  if (event === "businesshub_click" || event === "purchase_completed") {
+    window.gtag?.("event", event === "purchase_completed" ? "purchase" : event, params);
+  }
   try {
     window.dispatchEvent(new CustomEvent("app:track", { detail: payload }));
   } catch {

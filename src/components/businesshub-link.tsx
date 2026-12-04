@@ -1,4 +1,5 @@
 import { ArrowUpRight, Newspaper } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export const BUSINESSHUB_URL = "https://businesshub.cy/";
 
@@ -27,6 +28,12 @@ export function BusinessHubCallout({ title, body, cta = "Visit BusinessHub.cy", 
         href={BUSINESSHUB_URL}
         target="_blank"
         rel="noopener"
+        onClick={() => {
+          const path = window.location.pathname;
+          const placement = path.startsWith("/company/") ? "company_profile" : path === "/statistics" ? "statistics" : "resources";
+          trackEvent("businesshub_click", { placement, link_domain: "businesshub.cy" });
+          window.__lovableEvents?.track?.("project.businesshub_click", { placement });
+        }}
         className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-copper hover:underline"
       >
         {cta}

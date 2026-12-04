@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.businesshub_click": {
+      "event_schema_version": 1,
+      "description": "A visitor clicked a BusinessHub.cy outbound link.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "placement": {
+            "enum": [
+              "company_profile",
+              "statistics",
+              "resources",
+              "footer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "placement"
+        ],
+        "type": "object"
+      }
+    },
+    "project.order_paid": {
+      "event_schema_version": 1,
+      "description": "The payment return page confirmed a live Stripe payment; excludes sandbox and unpaid sessions.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "currency"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

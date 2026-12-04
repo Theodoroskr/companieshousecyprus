@@ -3,6 +3,7 @@ import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
+import { isReportablePurchase } from '@/lib/purchase-analytics';
 import { useCart } from '@/lib/cart';
 
 const TITLE = 'Payment status — Companies House Cyprus';
@@ -75,12 +76,16 @@ function CheckoutReturnPage() {
         if (!cancelled) {
           const nextStatus = data.status ?? 'paid';
           setStatus(nextStatus);
-          if (nextStatus === 'paid' || nextStatus === 'no_payment_required') {
+          if (isReportablePurchase(data.status, sessionId)) {
             const key = `purchase_tracked:${sessionId}`;
             if (!sessionStorage.getItem(key)) {
               sessionStorage.setItem(key, '1');
               trackEvent('purchase_completed', {
                 transaction_id: data.order_reference ?? reference ?? sessionId,
+                value: (data.amount_total ?? 0) / 100,
+                currency: (data.currency ?? 'eur').toUpperCase(),
+              });
+              window.__lovableEvents?.track?.('project.order_paid', {
                 value: (data.amount_total ?? 0) / 100,
                 currency: (data.currency ?? 'eur').toUpperCase(),
               });

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Connect Google Analytics and track all BusinessHub outbound links
+- [x] Track confirmed live purchases; verify all click placements and controlled purchase/deduplication checks
+
 - [x] Weekly AI Gateway guide generation from registry statistics and formation packages
 - [x] Admin draft review, editing and explicit publishing; public guides and sitemap integration
 - [x] Verify generation, permissions and review flow; configure weekly schedule

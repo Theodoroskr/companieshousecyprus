@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Heart, Mail } from "lucide-react";
 import { BUSINESSHUB_URL } from "@/components/businesshub-link";
+import { trackEvent } from "@/lib/analytics";
 import { PRODUCTS } from "@/lib/products";
 import { REGISTRY_LANDINGS } from "@/lib/seo/registry-landings";
 import logoAsset from "@/assets/logo.png.asset.json";
@@ -167,6 +168,10 @@ export function SiteFooter() {
             <li>
               <a
                 href={BUSINESSHUB_URL}
+                onClick={() => {
+                  trackEvent("businesshub_click", { placement: "footer", link_domain: "businesshub.cy" });
+                  window.__lovableEvents?.track?.("project.businesshub_click", { placement: "footer" });
+                }}
                 target="_blank"
                 rel="noopener"
                 className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"

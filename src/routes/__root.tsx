@@ -14,6 +14,7 @@ import { CartProvider } from "@/lib/cart";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { initializeGoogleAnalytics } from "@/lib/analytics";
 
 
 import appCss from "../styles.css?url";
@@ -130,6 +131,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    initializeGoogleAnalytics();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
