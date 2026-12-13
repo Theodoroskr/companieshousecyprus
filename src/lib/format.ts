@@ -207,6 +207,7 @@ export function companySummarySentence(c: {
 }
 
 export function resolveAddressDisplay(company: {
+  address_display_override?: string | null;
   address_full?: string | null;
   building?: string | null;
   street?: string | null;
@@ -215,6 +216,15 @@ export function resolveAddressDisplay(company: {
   district_el?: string | null;
   district_en?: string | null;
 }): AddressDisplay | null {
+  if (hasAddressSuppression(company)) {
+    return {
+      primary: company.address_display_override!.trim(),
+      primaryLabel: "Public address (limited for privacy)",
+      secondary: null,
+      secondaryLabel: "Greek (official)",
+      source: "components",
+    };
+  }
   const full = cleanAddress(company.address_full);
   const composed = cleanAddress(
     [
@@ -243,6 +253,10 @@ export function resolveAddressDisplay(company: {
   };
 }
 
+/** Locality-only privacy addresses must never become same-office matches. */
+export function hasAddressSuppression(company: { address_display_override?: string | null }): boolean {
+  return Boolean(company.address_display_override?.trim());
+}
 
 export function companyAge(value?: string | null): { years: number; months: number; label: string } | null {
   if (!value) return null;

@@ -302,7 +302,7 @@ export async function runMonitoringCheck(options?: { watchId?: string }) {
     // First sighting: record the snapshot without alerting.
     const snapshotRow: Database["public"]["Tables"]["company_watch_snapshots"]["Insert"] = {
       company_slug: watch.company_slug,
-      fields: current as unknown as Json,
+      fields: current as unknown as NonNullable<Json>,
       updated_at: now,
     };
     if (!snapshot) snapshotRow.captured_at = now;

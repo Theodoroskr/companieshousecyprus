@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { normalizeCompanySlug, storedSlugCandidates } from "@/lib/slug";
 import { normaliseCompanyKey } from "@/lib/registrar-mapping";
 
-import { searchVariants } from "@/lib/format";
+import { hasAddressSuppression, searchVariants } from "@/lib/format";
 import { cached } from "@/lib/server-cache";
 
 const PAGE_SIZE = 50;
@@ -57,7 +57,7 @@ export type CompanyListItem = Pick<
 >;
 
 const COMPANY_COLUMNS =
-  "slug, canonical_slug, type_code, name, official_no, reg_number, registration_date, status_en, status_group, status_date, type_en, subtype_en, address_full, building, street, locality, district_el, district_en, postcode, is_foreign_address, report_years, officials_count, updated_at";
+  "slug, canonical_slug, type_code, name, official_no, reg_number, registration_date, status_en, status_group, status_date, type_en, subtype_en, address_full, address_display_override, building, street, locality, district_el, district_en, postcode, is_foreign_address, report_years, officials_count, updated_at";
 
 /**
  * Resolve any incoming company URL slug to the stored registry key.
@@ -128,14 +128,14 @@ export const getRelatedCompanies = createServerFn({ method: "GET" })
 
     const { data: base } = await supabase
       .from("companies")
-      .select("slug, address_full")
+      .select("slug, address_full, address_display_override")
       .eq("slug", slug)
       .single();
 
     let byAddress: CompanyListItem[] = [];
     let addressCount = 0;
     let addressCountCapped = false;
-    if (base?.address_full) {
+    if (base?.address_full && !hasAddressSuppression(base)) {
       // No exact count: counting every company at a shared address was a
       // full-table scan on the busiest query in the app. We over-fetch a
       // small window instead (index-only on address_full, name) and show

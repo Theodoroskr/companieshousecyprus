@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Protect HE441203's locality-only public address across registry imports; verify database writes, rendered profile, SSR payload and structured data
+
 - [x] Connect Google Analytics and track all BusinessHub outbound links
 - [x] Track confirmed live purchases; verify all click placements and controlled purchase/deduplication checks
 
