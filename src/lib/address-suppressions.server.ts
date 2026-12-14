@@ -40,7 +40,7 @@ export function parseCompanyRef(input: string): { regNumber?: string; typeCode?:
   const m = /^(HE|AE|EE|B|C|S)?\s*(\d+)$/.exec(v);
   if (m) {
     const t = m[1] === "HE" || m[1] === undefined ? "C" : m[1] === "AE" ? "AE" : m[1];
-    return { regNumber: m[2], typeCode: t };
+    return { regNumber: m[2] ?? "", typeCode: t };
   }
   return { slug: input.trim().toLowerCase() };
 }
