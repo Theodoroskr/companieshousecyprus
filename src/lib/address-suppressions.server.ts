@@ -20,7 +20,7 @@ export type AddressCompany = {
 };
 
 function toDto(r: {
-  slug: string; name: string; reg_number: string | null; type_code: string | null; address_full: string | null;
+  slug: string; name: string; reg_number: number | null; type_code: string | null; address_full: string | null;
   address_display_override: string | null; locality: string | null; postcode: string | null; district_en: string | null;
 }): AddressCompany {
   const prefix = r.type_code === "C" ? "HE" : (r.type_code ?? "");
@@ -55,7 +55,7 @@ export async function listAddressSuppressions(): Promise<AddressCompany[]> {
 export async function findCompanyForSuppression(ref: string): Promise<AddressCompany | null> {
   const p = parseCompanyRef(ref);
   let q = adminClient().from("companies").select(COLS).limit(1);
-  q = p.slug ? q.or(`slug.eq.${p.slug},canonical_slug.eq.${p.slug}`) : q.eq("reg_number", p.regNumber!).eq("type_code", p.typeCode!);
+  q = p.slug ? q.or(`slug.eq.${p.slug},canonical_slug.eq.${p.slug}`) : q.eq("reg_number", Number(p.regNumber)).eq("type_code", p.typeCode!);
   const { data, error } = await q.maybeSingle();
   if (error) throw new Error(error.message);
   return data ? toDto(data) : null;
