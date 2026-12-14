@@ -17,6 +17,7 @@ const ADMIN_LINKS = [
   { to: "/admin/users", label: "Users", support: false },
   { to: "/admin/usage", label: "Usage", support: false },
   { to: "/admin/gdpr", label: "GDPR", support: false },
+  { to: "/admin/addresses", label: "Hidden addresses", support: false },
 
   { to: "/admin/emails", label: "Emails", support: true },
   { to: "/admin/sitemap", label: "Sitemap", support: false },

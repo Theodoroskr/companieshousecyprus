@@ -1,0 +1,77 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+function adminClient() {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!url || !key) throw new Error("Missing Supabase service credentials");
+  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+const COLS = "slug, name, reg_number, type_code, address_full, address_display_override, locality, postcode, district_en";
+
+export type AddressCompany = {
+  slug: string;
+  name: string;
+  officialNo: string;
+  address: string | null;
+  override: string | null;
+  suggestedCity: string | null;
+};
+
+function toDto(r: {
+  slug: string; name: string; reg_number: string | null; type_code: string | null; address_full: string | null;
+  address_display_override: string | null; locality: string | null; postcode: string | null; district_en: string | null;
+}): AddressCompany {
+  const prefix = r.type_code === "C" ? "HE" : (r.type_code ?? "");
+  return {
+    slug: r.slug,
+    name: r.name,
+    officialNo: `${prefix}${r.reg_number ?? ""}`,
+    address: r.address_full,
+    override: r.address_display_override?.trim() || null,
+    suggestedCity: [r.locality, r.district_en].filter(Boolean).join(", ") || null,
+  };
+}
+
+/** Accepts "HE486942", "486942", "C486942" or a slug. */
+export function parseCompanyRef(input: string): { regNumber?: string; typeCode?: string; slug?: string } {
+  const v = input.trim().toUpperCase();
+  const m = /^(HE|AE|EE|B|C|S)?\s*(\d+)$/.exec(v);
+  if (m) {
+    const t = m[1] === "HE" || m[1] === undefined ? "C" : m[1] === "AE" ? "AE" : m[1];
+    return { regNumber: m[2], typeCode: t };
+  }
+  return { slug: input.trim().toLowerCase() };
+}
+
+export async function listAddressSuppressions(): Promise<AddressCompany[]> {
+  const { data, error } = await adminClient().from("companies").select(COLS)
+    .not("address_display_override", "is", null).neq("address_display_override", "").limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(toDto);
+}
+
+export async function findCompanyForSuppression(ref: string): Promise<AddressCompany | null> {
+  const p = parseCompanyRef(ref);
+  let q = adminClient().from("companies").select(COLS).limit(1);
+  q = p.slug ? q.or(`slug.eq.${p.slug},canonical_slug.eq.${p.slug}`) : q.eq("reg_number", p.regNumber!).eq("type_code", p.typeCode!);
+  const { data, error } = await q.maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toDto(data) : null;
+}
+
+export async function setAddressSuppression(slug: string, publicAddress: string) {
+  const value = publicAddress.trim();
+  if (!value) throw new Error("Enter the public address to show (e.g. the city).");
+  const { error } = await adminClient().from("companies").update({ address_display_override: value }).eq("slug", slug);
+  if (error) throw new Error(error.message);
+  return { ok: true };
+}
+
+/** Lifting stops masking; street details return with the next registry import. */
+export async function liftAddressSuppression(slug: string) {
+  const { error } = await adminClient().from("companies").update({ address_display_override: "" }).eq("slug", slug);
+  if (error) throw new Error(error.message);
+  return { ok: true };
+}

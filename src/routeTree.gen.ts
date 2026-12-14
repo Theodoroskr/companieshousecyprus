@@ -95,6 +95,7 @@ import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[
 import { Route as AuthenticatedAccountMonitoringRouteImport } from './routes/_authenticated/account.monitoring'
 import { Route as AuthenticatedAccountOrdersRouteImport } from './routes/_authenticated/account.orders'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAddressesRouteImport } from './routes/_authenticated/admin.addresses'
 import { Route as AuthenticatedAdminApi4allRouteImport } from './routes/_authenticated/admin.api4all'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin.emails'
 import { Route as AuthenticatedAdminGdprRouteImport } from './routes/_authenticated/admin.gdpr'
@@ -591,6 +592,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAddressesRoute =
+  AuthenticatedAdminAddressesRouteImport.update({
+    id: '/addresses',
+    path: '/addresses',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminApi4allRoute =
   AuthenticatedAdminApi4allRouteImport.update({
     id: '/api4all',
@@ -897,6 +904,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/monitoring': typeof AuthenticatedAccountMonitoringRoute
   '/account/orders': typeof AuthenticatedAccountOrdersRoute
+  '/admin/addresses': typeof AuthenticatedAdminAddressesRoute
   '/admin/api4all': typeof AuthenticatedAdminApi4allRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/gdpr': typeof AuthenticatedAdminGdprRoute
@@ -1023,6 +1031,7 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/account/monitoring': typeof AuthenticatedAccountMonitoringRoute
   '/account/orders': typeof AuthenticatedAccountOrdersRoute
+  '/admin/addresses': typeof AuthenticatedAdminAddressesRoute
   '/admin/api4all': typeof AuthenticatedAdminApi4allRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/gdpr': typeof AuthenticatedAdminGdprRoute
@@ -1152,6 +1161,7 @@ export interface FileRoutesById {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/account/monitoring': typeof AuthenticatedAccountMonitoringRoute
   '/_authenticated/account/orders': typeof AuthenticatedAccountOrdersRoute
+  '/_authenticated/admin/addresses': typeof AuthenticatedAdminAddressesRoute
   '/_authenticated/admin/api4all': typeof AuthenticatedAdminApi4allRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/gdpr': typeof AuthenticatedAdminGdprRoute
@@ -1281,6 +1291,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/account/monitoring'
     | '/account/orders'
+    | '/admin/addresses'
     | '/admin/api4all'
     | '/admin/emails'
     | '/admin/gdpr'
@@ -1407,6 +1418,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/account/monitoring'
     | '/account/orders'
+    | '/admin/addresses'
     | '/admin/api4all'
     | '/admin/emails'
     | '/admin/gdpr'
@@ -1535,6 +1547,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/account/monitoring'
     | '/_authenticated/account/orders'
+    | '/_authenticated/admin/addresses'
     | '/_authenticated/admin/api4all'
     | '/_authenticated/admin/emails'
     | '/_authenticated/admin/gdpr'
@@ -2290,6 +2303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/addresses': {
+      id: '/_authenticated/admin/addresses'
+      path: '/addresses'
+      fullPath: '/admin/addresses'
+      preLoaderRoute: typeof AuthenticatedAdminAddressesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/api4all': {
       id: '/_authenticated/admin/api4all'
       path: '/api4all'
@@ -2574,6 +2594,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAddressesRoute: typeof AuthenticatedAdminAddressesRoute
   AuthenticatedAdminApi4allRoute: typeof AuthenticatedAdminApi4allRoute
   AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminGdprRoute: typeof AuthenticatedAdminGdprRoute
@@ -2593,6 +2614,7 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAddressesRoute: AuthenticatedAdminAddressesRoute,
   AuthenticatedAdminApi4allRoute: AuthenticatedAdminApi4allRoute,
   AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
   AuthenticatedAdminGdprRoute: AuthenticatedAdminGdprRoute,
