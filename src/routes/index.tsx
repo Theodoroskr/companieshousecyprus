@@ -177,10 +177,9 @@ function HomePage() {
 
 
           <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/80">
-            Search Cyprus companies by name in English or Greek, or by HE number — free, without an account.
-            View company status, registration date and registered office from published Registrar data.
-            Order official certificates, Company Profile Reports and Credit Reports from the company page.
-            Independent service, not the Registrar.
+            Free Cyprus company search by name in English or Greek, or by HE number — no account needed.
+            Check company status, registration date and registered office from published Registrar data.
+            Order official certificates, Company Profile Reports and Credit Reports directly from the company page.
           </p>
 
           <Link
