@@ -8,6 +8,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { sendTemplateEmail } from "@/lib/email-templates/send-email";
+import { escapeLikePattern } from "@/lib/like-pattern";
 
 export const MONITORING_PRODUCT_SLUG = "company-monitoring";
 export const MONITORING_RENEWAL_SLUG = "monitoring-renewal";
@@ -701,10 +702,17 @@ export async function adminResendWatchAlert(watchId: string) {
  * same email, attach those plans/watches to their account so the portal shows
  * them.
  */
-export async function claimMonitoringForUser(userId: string, email: string) {
-  const address = email.trim().toLowerCase();
-  if (!address) return { entitlements: 0, watches: 0 };
+export async function claimMonitoringForUser(userId: string, _claimedEmail?: string) {
   const supabase = client();
+  // The address comes from the account record, never from the session claim,
+  // and only once it has been confirmed: an unconfirmed or crafted address
+  // must not be able to take over someone else's paid plan.
+  const { data: account } = await supabase.auth.admin.getUserById(userId);
+  const user = account?.user;
+  if (!user?.email || !user.email_confirmed_at) return { entitlements: 0, watches: 0 };
+  // Case-insensitive but exact: wildcard characters are matched literally.
+  const address = escapeLikePattern(user.email.trim().toLowerCase());
+  if (!address) return { entitlements: 0, watches: 0 };
 
   const { data: ents } = await supabase
     .from("monitoring_entitlements")

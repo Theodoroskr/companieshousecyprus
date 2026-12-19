@@ -5,6 +5,7 @@ import {
   chunkIndexForRank,
   evaluateCheck,
   extractLocs,
+  healthCheckOrigin,
   type CanonicalCheck,
 } from "@/lib/seo/canonical-health";
 import { sampleCompanySlugs, slugRank } from "@/lib/seo/canonical-health.server";
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/api/public/canonical-health")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        const origin = url.origin;
+        const origin = healthCheckOrigin(request.url);
         const num = (name: string, fallback: number, max: number) => {
           const raw = Number(url.searchParams.get(name));
           if (!Number.isFinite(raw) || raw < 0) return fallback;

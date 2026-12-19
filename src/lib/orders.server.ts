@@ -1231,7 +1231,7 @@ export async function deleteOrderDocument(documentId: string) {
 }
 
 /** Time-limited download link for an uploaded document. */
-export async function signOrderDocument(path: string, expiresIn = 300) {
+export async function signOrderDocument(path: string, expiresIn = 60) {
   const supabase = ordersClient();
   const { data, error } = await supabase.storage.from(DOCUMENTS_BUCKET).createSignedUrl(path, expiresIn);
   if (error || !data?.signedUrl) throw new Error(error?.message ?? "Could not create a download link");

@@ -2803,6 +2803,12 @@ export type Database = {
         Returns: number
       }
       ofac_release_job_lease: { Args: { _job_id: string }; Returns: undefined }
+      official_linked_slugs_public: {
+        Args: { p_exclude_slug: string; p_limit?: number; p_names: string[] }
+        Returns: {
+          slug: string
+        }[]
+      }
       refresh_company_name_stats: {
         Args: Record<PropertyKey, never>
         Returns: undefined

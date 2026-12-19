@@ -1858,7 +1858,7 @@ export async function readSanctionsChanges(importId: string, limit = 200) {
 
 export async function createRawFileDownloadUrl(storagePath: string) {
   const supabase = adminClient();
-  const { data, error } = await supabase.storage.from(SANCTIONS_BUCKET).createSignedUrl(storagePath, 300);
+  const { data, error } = await supabase.storage.from(SANCTIONS_BUCKET).createSignedUrl(storagePath, 60);
   if (error || !data?.signedUrl) throw new Error(error?.message ?? "Could not create download link");
   return { url: data.signedUrl };
 }

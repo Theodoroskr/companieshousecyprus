@@ -9,6 +9,27 @@
 export const SITEMAP_CHUNK_SIZE = 50_000;
 export const CANONICAL_ORIGIN = "https://companieshousecyprus.com";
 
+const HEALTH_CHECK_HOSTS = new Set([
+  "companieshousecyprus.com",
+  "www.companieshousecyprus.com",
+  "companieshousecyprus.lovable.app",
+]);
+
+/**
+ * Origin the health check is allowed to fetch. The request's own host is used
+ * only when it is one of our published hosts; anything else (a forged Host
+ * header, an internal address) falls back to the primary domain.
+ */
+export function healthCheckOrigin(requestUrl: string): string {
+  try {
+    const host = new URL(requestUrl).hostname.toLowerCase();
+    if (HEALTH_CHECK_HOSTS.has(host)) return `https://${host}`;
+  } catch {
+    // fall through to the primary domain
+  }
+  return CANONICAL_ORIGIN;
+}
+
 export function canonicalPath(slug: string): string {
   return `/company/${slug}`;
 }

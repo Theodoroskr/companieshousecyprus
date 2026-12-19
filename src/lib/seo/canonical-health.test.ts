@@ -134,3 +134,19 @@ describe("evaluateCheck", () => {
     expect(check.issues).toContain("fetch-failed");
   });
 });
+
+describe("healthCheckOrigin", () => {
+  it("keeps our published hosts", async () => {
+    const { healthCheckOrigin } = await import("@/lib/seo/canonical-health");
+    expect(healthCheckOrigin("https://www.companieshousecyprus.com/api/public/canonical-health")).toBe(
+      "https://www.companieshousecyprus.com",
+    );
+  });
+
+  it("never fetches a caller-chosen or internal host", async () => {
+    const { healthCheckOrigin } = await import("@/lib/seo/canonical-health");
+    for (const u of ["http://169.254.169.254/x", "https://evil.example/x", "http://localhost:8080/x", "not a url"]) {
+      expect(healthCheckOrigin(u)).toBe("https://companieshousecyprus.com");
+    }
+  });
+});

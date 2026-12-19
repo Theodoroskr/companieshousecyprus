@@ -169,12 +169,13 @@ export const getRelatedCompanies = createServerFn({ method: "GET" })
     // officer exists is exposed publicly.
     let byOfficial: CompanyListItem[] = [];
     if (names.length > 0) {
-      const { data: links } = await supabase
-        .from("officials")
-        .select("slug, person_name")
-        .in("person_name", names)
-        .neq("slug", slug)
-        .limit(60);
+      // The lookup skips any company where that person has an approved
+      // suppression, so a hidden affiliation never appears as a related company.
+      const { data: links } = await supabase.rpc("official_linked_slugs_public", {
+        p_names: names,
+        p_exclude_slug: slug,
+        p_limit: 60,
+      });
       const relatedSlugs = new Set<string>();
       for (const l of links ?? []) {
         if (l.slug) relatedSlugs.add(l.slug);
