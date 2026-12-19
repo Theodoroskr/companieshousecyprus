@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { normaliseCompanyKey, OFFICIAL_PREFIX } from "@/lib/registrar-mapping";
 
 function adminClient() {
   const url = process.env["SUPABASE_URL"];
@@ -19,29 +20,30 @@ export type AddressCompany = {
   suggestedCity: string | null;
 };
 
+export function formatOfficialCompanyNumber(typeCode: string | null, regNumber: number | null): string {
+  const prefix = OFFICIAL_PREFIX[typeCode ?? ""] ?? typeCode ?? "";
+  return `${prefix}${regNumber ?? ""}`;
+}
+
 function toDto(r: {
   slug: string; name: string; reg_number: number | null; type_code: string | null; address_full: string | null;
   address_display_override: string | null; locality: string | null; postcode: string | null; district_en: string | null;
 }): AddressCompany {
-  const prefix = r.type_code === "C" ? "HE" : (r.type_code ?? "");
   return {
     slug: r.slug,
     name: r.name,
-    officialNo: `${prefix}${r.reg_number ?? ""}`,
+    officialNo: formatOfficialCompanyNumber(r.type_code, r.reg_number),
     address: r.address_full,
     override: r.address_display_override?.trim() || null,
     suggestedCity: [r.locality, r.district_en].filter(Boolean).join(", ") || null,
   };
 }
 
-/** Accepts "HE486942", "486942", "C486942" or a slug. */
+/** Accepts an official Registrar number, a stored company number or a name slug. */
 export function parseCompanyRef(input: string): { regNumber?: string; typeCode?: string; slug?: string } {
   const v = input.trim().toUpperCase();
-  const m = /^(HE|AE|EE|B|C|S)?\s*(\d+)$/.exec(v);
-  if (m) {
-    const t = m[1] === "HE" || m[1] === undefined ? "C" : m[1] === "AE" ? "AE" : m[1];
-    return { regNumber: m[2] ?? "", typeCode: t };
-  }
+  const key = normaliseCompanyKey("", /^\d+$/.test(v.replace(/\s/g, "")) ? `HE${v}` : v);
+  if (key) return { regNumber: String(key.regNumber), typeCode: key.typeCode };
   return { slug: input.trim().toLowerCase() };
 }
 
