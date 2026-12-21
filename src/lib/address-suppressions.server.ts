@@ -41,10 +41,14 @@ function toDto(r: {
 
 /** Accepts an official Registrar number, a stored company number or a name slug. */
 export function parseCompanyRef(input: string): { regNumber?: string; typeCode?: string; slug?: string } {
-  const v = input.trim().toUpperCase();
-  const key = normaliseCompanyKey("", /^\d+$/.test(v.replace(/\s/g, "")) ? `HE${v}` : v);
-  if (key) return { regNumber: String(key.regNumber), typeCode: key.typeCode };
-  return { slug: input.trim().toLowerCase() };
+  const value = input.trim();
+  const v = value.toUpperCase();
+  const isRegistration = /^(?:(?:HE|AE|EE|BN|B|C|P|O|N)\s*)?\d[\d\s]*$/.test(v);
+  if (isRegistration) {
+    const key = normaliseCompanyKey("", /^\d[\d\s]*$/.test(v) ? `HE${v}` : v);
+    if (key) return { regNumber: String(key.regNumber), typeCode: key.typeCode };
+  }
+  return { slug: value.toLowerCase() };
 }
 
 export async function listAddressSuppressions(): Promise<AddressCompany[]> {

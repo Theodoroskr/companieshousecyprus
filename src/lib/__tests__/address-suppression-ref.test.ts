@@ -20,6 +20,16 @@ describe("parseCompanyRef", () => {
     expect(parseCompanyRef("B123456")).toEqual({ regNumber: "123456", typeCode: "B" });
     expect(parseCompanyRef("some-company-he486942")).toEqual({ slug: "some-company-he486942" });
   });
+
+  it.each([
+    "blue-sky-ltd-he486942",
+    "cyprus-holdings-ltd-he486942",
+    "nicosia-investments-ltd-he486942",
+    "olympic-trading-ltd-he486942",
+    "panos-enterprises-ltd-he486942",
+  ])("looks up the name slug %s instead of a different registration type", (slug) => {
+    expect(parseCompanyRef(slug)).toEqual({ slug });
+  });
 });
 
 describe("formatOfficialCompanyNumber", () => {
