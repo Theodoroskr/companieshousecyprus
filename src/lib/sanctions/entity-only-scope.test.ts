@@ -64,6 +64,13 @@ describe("outcomes", () => {
     }
   });
 
+  it("does not call a screening incomplete only because shareholder data is unavailable", () => {
+    // All four sources checked, no candidate, and no named entity left unscreened.
+    expect(aggregateEntityOutcome(["no_match_above_threshold"], false)).toBe("no_entity_matches_identified");
+    // A named corporate shareholder that could not be screened still makes it incomplete.
+    expect(aggregateEntityOutcome(["no_match_above_threshold"], true)).toBe("screening_incomplete");
+  });
+
   it("aggregates run outcomes conservatively", () => {
     expect(aggregateEntityOutcome(["no_match_above_threshold"], false)).toBe("no_entity_matches_identified");
     expect(aggregateEntityOutcome(["no_match_above_threshold"], true)).toBe("screening_incomplete");

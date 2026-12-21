@@ -589,8 +589,13 @@ export async function screenCyprusCompany(
   // 3 — corporate shareholders, screened separately and only where their
   // legal-entity status is reliably established.
   const corporateShareholdersScreened: string[] = [];
+  // Only a named entity we could not screen makes the screening incomplete.
+  // Shareholder data that the registry copy does not hold at all is a stated
+  // limitation of every snapshot, not a gap in this particular screening.
+  let hasUnscreenedNamedSubject = false;
   for (const shareholder of options.corporateShareholders ?? []) {
     if (!shareholder.legalEntityConfirmed) {
+      hasUnscreenedNamedSubject = true;
       notScreened.push({
         subject: shareholder.name,
         category: "corporate_shareholder",
@@ -662,7 +667,7 @@ export async function screenCyprusCompany(
     previousNamesScreened: previousNames,
     corporateShareholdersScreened,
     notScreened,
-    overallOutcome: aggregateEntityOutcome(runs.map((r) => r.outcome), notScreened.length > 0),
+    overallOutcome: aggregateEntityOutcome(runs.map((r) => r.outcome), hasUnscreenedNamedSubject),
     individualsExcludedNotice: INDIVIDUALS_EXCLUDED_NOTICE,
     ownershipNote:
       "Ownership and control exposure cannot be determined automatically. Only the company, its previous names and available corporate shareholders were screened.",
@@ -670,6 +675,7 @@ export async function screenCyprusCompany(
 }
 
 /** Map engine outcomes of every entity run onto the four permitted customer outcomes. */
+/** `hasUnscreenedSubjects` means a named entity could not be screened — not that shareholder data is unavailable. */
 export function aggregateEntityOutcome(outcomes: string[], hasUnscreenedSubjects: boolean): EntityScreeningOutcome {
   if (outcomes.includes("confirmed_match_identified")) return "confirmed_entity_match_identified";
   if (outcomes.includes("potential_match_identified")) return "potential_entity_match_identified";
