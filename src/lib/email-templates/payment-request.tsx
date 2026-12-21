@@ -46,9 +46,9 @@ const Email = ({
         <Heading style={h1}>Payment request</Heading>
         <Text style={paragraph}>{fullName ? `Dear ${fullName},` : 'Dear Sirs,'}</Text>
         <Text style={paragraph}>
-          Thank you for confirming. Below are the details for the additional service you requested
-          {sourceReference ? ` in relation to order ${sourceReference}` : ''}. You can settle it securely online
-          using the button below.
+          {sourceReference
+            ? `Thank you for confirming. Below are the details for the additional service you requested in relation to order ${sourceReference}. You can settle it securely online using the button below.`
+            : `Below are the details for your ${description ?? 'requested service'} from Companies House Cyprus. You can settle it securely online using the button below.`}
         </Text>
 
         <Section style={card}>

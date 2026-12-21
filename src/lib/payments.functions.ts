@@ -103,7 +103,7 @@ export const createOrderCheckoutSession = createServerFn({ method: 'POST' })
         const product = PRODUCTS.find((candidate) => candidate.slug === item.product_slug);
         const certificates = product ? certificateUnits(product) : 0;
 
-        if (item.product_slug === 'custom-charge') {
+        if (item.product_slug === 'custom-charge' || item.product_slug === 'structure-report-enhanced') {
           lineItems.push({
             quantity: 1,
             price_data: {
@@ -149,7 +149,12 @@ export const createOrderCheckoutSession = createServerFn({ method: 'POST' })
             currency: 'eur',
             unit_amount: vatCents,
             product_data: {
-              name: items.some((i: { product_slug: string }) => i.product_slug === 'custom-charge') ? 'VAT (19%)' : 'VAT (19%) — service fee and reports',
+              name: items.some(
+                (i: { product_slug: string }) =>
+                  i.product_slug === 'custom-charge' || i.product_slug === 'structure-report-enhanced',
+              )
+                ? 'VAT (19%)'
+                : 'VAT (19%) — service fee and reports',
               tax_code: 'txcd_10103001',
             },
           },

@@ -1398,6 +1398,38 @@ export async function sendApostillePaymentRequest(
 /** Slug for admin-raised custom charges (courier, extra fees). Priced inline, no catalog price. */
 export const CUSTOM_CHARGE_SLUG = "custom-charge";
 
+/** Slug for admin-issued Structure Report Enhanced orders with an open, admin-set price. */
+export const STRUCTURE_REPORT_ENHANCED_SLUG = "structure-report-enhanced";
+export const STRUCTURE_REPORT_ENHANCED_NAME = "Structure Report Enhanced";
+
+export type StandalonePaymentLinkInput = {
+  fullName: string;
+  email: string;
+  firm?: string | null;
+  companyName?: string | null;
+  companyNumber?: string | null;
+  netCents: number;
+  applyVat: boolean;
+  notify?: boolean;
+};
+
+/** Validates and normalises input for a standalone open-price payment link order. */
+export function validateStandalonePaymentLinkInput(input: StandalonePaymentLinkInput) {
+  const fullName = input.fullName.trim().slice(0, 160);
+  if (!fullName) throw new Error("Client name is required");
+  const email = input.email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("A valid client email is required");
+  if (!Number.isFinite(input.netCents) || input.netCents <= 0 || input.netCents > 10_000_000) {
+    throw new Error("Enter a valid price between €0.50 and €100,000");
+  }
+  const totals = customChargeTotals(input.netCents, Boolean(input.applyVat));
+  if (totals.total < 50) throw new Error("Amount must be at least €0.50");
+  const firm = input.firm?.trim().slice(0, 160) || null;
+  const companyName = input.companyName?.trim().slice(0, 200) || null;
+  const companyNumber = input.companyNumber?.trim().toUpperCase().slice(0, 40) || null;
+  return { fullName, email, firm, companyName, companyNumber, ...totals };
+}
+
 /** VAT on a custom charge: 19% of net when enabled, rounded to the cent. */
 export function customChargeTotals(netCents: number, applyVat: boolean) {
   const net = Math.max(0, Math.round(netCents));
@@ -1459,6 +1491,60 @@ export async function createCustomChargeOrder(input: {
     company_slug: item?.company_slug ?? null,
     company_name: item?.company_name ?? null,
     company_number: item?.company_number ?? null,
+    quantity: 1,
+    document_price_cents: net,
+    service_fee_cents: 0,
+    apostille: false,
+    apostille_fee_cents: 0,
+    vat_cents: vat,
+    total_cents: total,
+    a4a_kind: null,
+    fulfilment_status: "pending",
+  });
+  if (itemError) throw new Error(itemError.message);
+
+  const emailed = input.notify === false ? false : await sendApostillePaymentRequest(order.reference);
+  return { reference: order.reference, token: order.access_token, emailed, total };
+}
+
+/** Raises a standalone payable order for a Structure Report Enhanced with an open admin-set price. */
+export async function createStructureReportEnhancedOrder(input: StandalonePaymentLinkInput) {
+  const supabase = ordersClient();
+  const { fullName, email, firm, companyName, companyNumber, net, vat, total } =
+    validateStandalonePaymentLinkInput(input);
+
+  const reference = makeReference();
+  const accessToken = randomToken();
+  const { data: order, error: insertError } = await supabase
+    .from("orders")
+    .insert({
+      reference,
+      access_token: accessToken,
+      user_id: null,
+      full_name: fullName,
+      email,
+      firm,
+      vat_number: null,
+      phone: null,
+      notes: `${STRUCTURE_REPORT_ENHANCED_NAME} — payment link issued from admin.`,
+      subtotal_cents: net,
+      service_fee_cents: 0,
+      apostille_fee_cents: 0,
+      vat_cents: vat,
+      total_cents: total,
+      status: "awaiting_payment",
+    })
+    .select("id, reference, access_token")
+    .single();
+  if (insertError || !order) throw new Error(insertError?.message ?? "Could not create the order");
+
+  const { error: itemError } = await supabase.from("order_items").insert({
+    order_id: order.id,
+    product_slug: STRUCTURE_REPORT_ENHANCED_SLUG,
+    product_name: STRUCTURE_REPORT_ENHANCED_NAME,
+    company_slug: null,
+    company_name: companyName,
+    company_number: companyNumber,
     quantity: 1,
     document_price_cents: net,
     service_fee_cents: 0,

@@ -435,3 +435,43 @@ export const adminCreateCustomCharge = createServerFn({ method: "POST" })
     const { createCustomChargeOrder } = await import("@/lib/orders.server");
     return createCustomChargeOrder({ sourceReference: data.reference, description: data.description, netCents: Math.round(data.netCents), applyVat: !!data.applyVat, notify: data.notify !== false });
   });
+
+/** Admin/support: issue and email a standalone payment link for a Structure Report Enhanced with an open price. */
+export const adminCreateStructureReportEnhancedLink = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: {
+      fullName: string;
+      email: string;
+      firm?: string | null;
+      companyName?: string | null;
+      companyNumber?: string | null;
+      netCents: number;
+      applyVat: boolean;
+      notify?: boolean;
+    }) => {
+      if (!data.fullName?.trim()) throw new Error("Client name is required");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email?.trim() ?? "")) {
+        throw new Error("A valid client email is required");
+      }
+      if (!Number.isFinite(data.netCents) || data.netCents <= 0 || data.netCents > 10_000_000) {
+        throw new Error("Invalid amount");
+      }
+      return data;
+    },
+  )
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { assertSupport } = await import("@/lib/admin.server");
+    await assertSupport(context.userId);
+    const { createStructureReportEnhancedOrder } = await import("@/lib/orders.server");
+    return createStructureReportEnhancedOrder({
+      fullName: data.fullName,
+      email: data.email,
+      firm: data.firm ?? null,
+      companyName: data.companyName ?? null,
+      companyNumber: data.companyNumber ?? null,
+      netCents: Math.round(data.netCents),
+      applyVat: Boolean(data.applyVat),
+      notify: data.notify !== false,
+    });
+  });

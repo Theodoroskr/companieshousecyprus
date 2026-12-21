@@ -16,6 +16,7 @@ import {
   adminResendPaymentRequest,
   adminResendDocuments,
   adminCreateCustomCharge,
+  adminCreateStructureReportEnhancedLink,
 } from "@/lib/orders.functions";
 import { formatPrice } from "@/lib/products";
 import { Button } from "@/components/ui/button";
@@ -98,11 +99,21 @@ function AdminOrdersPage() {
   const resendPaymentRequest = useServerFn(adminResendPaymentRequest);
   const resendDocuments = useServerFn(adminResendDocuments);
   const createCustomCharge = useServerFn(adminCreateCustomCharge);
+  const createEnhancedLink = useServerFn(adminCreateStructureReportEnhancedLink);
   const [chargeFor, setChargeFor] = useState<string | null>(null);
   const [chargeDesc, setChargeDesc] = useState("Courier delivery of physical documents");
   const [chargeAmount, setChargeAmount] = useState("");
   const [chargeVat, setChargeVat] = useState(true);
   const [chargeLink, setChargeLink] = useState<string | null>(null);
+  const [showEnhancedForm, setShowEnhancedForm] = useState(false);
+  const [enhancedName, setEnhancedName] = useState("");
+  const [enhancedEmail, setEnhancedEmail] = useState("");
+  const [enhancedFirm, setEnhancedFirm] = useState("");
+  const [enhancedCompanyName, setEnhancedCompanyName] = useState("");
+  const [enhancedCompanyNumber, setEnhancedCompanyNumber] = useState("");
+  const [enhancedAmount, setEnhancedAmount] = useState("");
+  const [enhancedVat, setEnhancedVat] = useState(true);
+  const [enhancedLink, setEnhancedLink] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [message, setMessage] = useState<string | null>(null);
   const [notify, setNotify] = useState(true);
@@ -211,6 +222,28 @@ function AdminOrdersPage() {
     onError: (error) => setMessage(error instanceof Error ? error.message : "Could not create the payment link"),
   });
 
+  const enhancedLinkMutation = useMutation({
+    mutationFn: (input: {
+      fullName: string;
+      email: string;
+      firm: string | null;
+      companyName: string | null;
+      companyNumber: string | null;
+      netCents: number;
+      applyVat: boolean;
+    }) => createEnhancedLink({ data: input }),
+    onSuccess: (result) => {
+      setEnhancedLink(`${window.location.origin}/order/${result.reference}?token=${result.token}`);
+      setMessage(
+        result.emailed
+          ? `Structure Report Enhanced link ${result.reference} (${formatPrice(result.total / 100)}) created and emailed to the client.`
+          : `Structure Report Enhanced link ${result.reference} created, but the email could not be sent. Copy the link below or resend.`,
+      );
+      void invalidate();
+    },
+    onError: (error) => setMessage(error instanceof Error ? error.message : "Could not create the payment link"),
+  });
+
   const paymentRequestMutation = useMutation({
     mutationFn: (reference: string) => resendPaymentRequest({ data: { reference } }),
     onSuccess: (result) =>
@@ -266,6 +299,17 @@ function AdminOrdersPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant={showEnhancedForm ? "secondary" : "default"}
+            onClick={() => {
+              setShowEnhancedForm((open) => !open);
+              setEnhancedLink(null);
+            }}
+          >
+            <Send className="size-4" />
+            Structure Report Enhanced link
+          </Button>
           <label className="flex items-center gap-2 rounded-md border px-3 py-2 text-xs">
             <input type="checkbox" checked={notify} onChange={(event) => setNotify(event.target.checked)} />
             Email the client on upload
@@ -319,6 +363,98 @@ function AdminOrdersPage() {
 
       {message && <p className="mt-4 rounded-md border bg-card p-3 text-sm">{message}</p>}
 
+
+      {showEnhancedForm && (() => {
+        const parsedAmount = Number(enhancedAmount.replace(",", "."));
+        const net = Number.isFinite(parsedAmount) && parsedAmount > 0 ? Math.round(parsedAmount * 100) : 0;
+        const vat = enhancedVat ? Math.round(net * 0.19) : 0;
+        const total = net + vat;
+        const validEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(enhancedEmail.trim());
+        const canSubmit = !enhancedLinkMutation.isPending && Boolean(enhancedName.trim()) && validEmail && total >= 50;
+        return (
+          <div className="mt-5 space-y-3 rounded-xl border bg-card p-5 text-sm shadow-panel">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-base font-semibold">Issue Structure Report Enhanced payment link</h2>
+                <p className="text-xs text-muted-foreground">
+                  Creates an order from Companies House Cyprus and emails the payment link to the client (with a copy to the office).
+                </p>
+              </div>
+              <Button size="sm" variant="ghost" onClick={() => setShowEnhancedForm(false)}>Close</Button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="block">
+                <span className="text-muted-foreground">Client name *</span>
+                <input value={enhancedName} onChange={(e) => setEnhancedName(e.target.value)} maxLength={160}
+                  placeholder="Full name" className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2" />
+              </label>
+              <label className="block">
+                <span className="text-muted-foreground">Client email *</span>
+                <input type="email" value={enhancedEmail} onChange={(e) => setEnhancedEmail(e.target.value)} maxLength={160}
+                  placeholder="client@company.com" className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2" />
+              </label>
+              <label className="block">
+                <span className="text-muted-foreground">Client firm (optional)</span>
+                <input value={enhancedFirm} onChange={(e) => setEnhancedFirm(e.target.value)} maxLength={160}
+                  placeholder="Law firm / company" className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2" />
+              </label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-muted-foreground">Target Cyprus company name (optional)</span>
+                <input value={enhancedCompanyName} onChange={(e) => setEnhancedCompanyName(e.target.value)} maxLength={200}
+                  placeholder="e.g. ACME HOLDINGS LIMITED" className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2" />
+              </label>
+              <label className="block">
+                <span className="text-muted-foreground">Company number (optional)</span>
+                <input value={enhancedCompanyNumber} onChange={(e) => setEnhancedCompanyNumber(e.target.value)} maxLength={40}
+                  placeholder="e.g. HE123456" className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2" />
+              </label>
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="block">
+                <span className="text-muted-foreground">Price excl. VAT (€) *</span>
+                <input value={enhancedAmount} onChange={(e) => setEnhancedAmount(e.target.value)} inputMode="decimal"
+                  placeholder="Enter price" className="mt-1 h-9 w-36 rounded-md border border-input bg-background px-2" />
+              </label>
+              <label className="flex h-9 items-center gap-2">
+                <input type="checkbox" checked={enhancedVat} onChange={(e) => setEnhancedVat(e.target.checked)} />
+                Add VAT 19%
+              </label>
+              <span className="h-9 leading-9 text-muted-foreground">
+                Net {formatPrice(net / 100)} · VAT {formatPrice(vat / 100)} · <strong className="text-foreground">Total {formatPrice(total / 100)}</strong>
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                disabled={!canSubmit}
+                onClick={() => {
+                  if (!window.confirm(`Create and email a Structure Report Enhanced link for ${formatPrice(total / 100)} to ${enhancedEmail.trim()}?`)) return;
+                  enhancedLinkMutation.mutate({
+                    fullName: enhancedName.trim(),
+                    email: enhancedEmail.trim(),
+                    firm: enhancedFirm.trim() || null,
+                    companyName: enhancedCompanyName.trim() || null,
+                    companyNumber: enhancedCompanyNumber.trim() || null,
+                    netCents: net,
+                    applyVat: enhancedVat,
+                  });
+                }}
+              >
+                {enhancedLinkMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+                Create & email link
+              </Button>
+              {enhancedLink && (
+                <Button size="sm" variant="outline" onClick={() => void navigator.clipboard.writeText(enhancedLink)}>
+                  Copy link
+                </Button>
+              )}
+            </div>
+            {enhancedLink && <p className="break-all text-xs text-muted-foreground">{enhancedLink}</p>}
+          </div>
+        );
+      })()}
 
       {query.isLoading && (
         <p className="mt-10 flex items-center gap-2 text-muted-foreground">
@@ -426,7 +562,12 @@ function AdminOrdersPage() {
                   );
                 })()}
                 {order.status === "awaiting_payment" &&
-                  (order.order_items ?? []).some((item) => item.product_slug === "apostille-certification" || item.product_slug === "custom-charge") && (
+                  (order.order_items ?? []).some(
+                    (item) =>
+                      item.product_slug === "apostille-certification" ||
+                      item.product_slug === "custom-charge" ||
+                      item.product_slug === "structure-report-enhanced",
+                  ) && (
                     <Button
                       size="sm"
                       variant="outline"
