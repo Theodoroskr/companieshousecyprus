@@ -177,9 +177,10 @@ function HomePage() {
 
 
           <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/80">
-            Free Cyprus company search by name in English or Greek, or by HE number — no account needed.
-            Check company status, registration date and registered office from published Registrar data.
-            Order official certificates, Company Profile Reports and Credit Reports directly from the company page.
+            An independent Cyprus company lookup built on published Registrar data — free to search by company name
+            (English or Greek) or registry number (HE, AE, B, S) with no account. View status, registration date,
+            entity type and registered office on every record, or order official Registrar certificates, Company Profile
+            Reports and Credit Reports directly from the company page.
           </p>
 
           <Link
@@ -216,7 +217,7 @@ function HomePage() {
               </Button>
             </div>
             <p className="mt-3 text-sm text-primary-foreground/60">
-              Try “SOFTBOT” or “HE 252407”.
+              Free search, no account required · Try “SOFTBOT” or “HE 252407”.
             </p>
             <Link
               to="/pricing"
@@ -548,8 +549,8 @@ function HomePage() {
           <ul className="mt-8 space-y-2 text-sm text-muted-foreground">
             {[
               "Free to search, no account required",
-              "Officials & owners and registered office on every profile",
-              "Certificates orderable directly from a company page",
+              "Status, registration date, entity type and registered office free on every profile",
+              "Official Registrar certificates, Company Profile Reports and Credit Reports orderable from any company page",
             ].map((item) => (
               <li key={item} className="flex gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-olive" /> {item}
