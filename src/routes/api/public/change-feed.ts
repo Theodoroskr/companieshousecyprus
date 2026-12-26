@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { listChangedCompanies, runDailyChangeFeed } from "@/lib/change-feed.server";
-import { CHANGE_FEED_MAX_ITEMS } from "@/lib/change-feed";
+import { CHANGE_FEED_MAX_ITEMS, changeFeedWindowStart } from "@/lib/change-feed";
 
 /**
  * Daily feed of updated company IDs.
@@ -22,7 +22,13 @@ export const Route = createFileRoute("/api/public/change-feed")({
         try {
           const [feed] = await Promise.all([
             listChangedCompanies({
-              since: since && !Number.isNaN(new Date(since).getTime()) ? new Date(since).toISOString() : null,
+              // Without an explicit `since`, the public feed always covers a fixed
+              // look-back period. It never derives the window from the private
+              // job-run records, which would reveal when the job last ran.
+              since:
+                since && !Number.isNaN(new Date(since).getTime())
+                  ? new Date(since).toISOString()
+                  : changeFeedWindowStart(null),
               limit: Number.isFinite(limitParam) && limitParam > 0 ? limitParam : CHANGE_FEED_MAX_ITEMS,
             }),
           ]);

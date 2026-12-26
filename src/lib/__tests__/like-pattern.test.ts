@@ -12,3 +12,11 @@ describe("escapeLikePattern", () => {
     expect(escapeLikePattern("a\\b")).toBe("a\\\\b");
   });
 });
+
+describe("quoteFilterValue", () => {
+  it("keeps filter syntax typed into a search box inside the value", async () => {
+    const { quoteFilterValue } = await import("@/lib/like-pattern");
+    expect(quoteFilterValue("%smith,status.eq.active%")).toBe('"%smith,status.eq.active%"');
+    expect(quoteFilterValue('a"b\\c')).toBe('"a\\"b\\\\c"');
+  });
+});

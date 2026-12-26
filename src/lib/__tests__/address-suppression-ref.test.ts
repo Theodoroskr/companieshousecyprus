@@ -43,3 +43,13 @@ describe("formatOfficialCompanyNumber", () => {
     expect(formatOfficialCompanyNumber(typeCode, regNumber)).toBe(expected);
   });
 });
+
+describe("findCompanyForSuppression", () => {
+  it.each(["x,reg_number.gt.0", "a),or(slug.neq.b", "blue sky", "he486942.or"])(
+    "does not look up %s, which is not a company page link",
+    async (ref) => {
+      const { findCompanyForSuppression } = await import("@/lib/address-suppressions.server");
+      await expect(findCompanyForSuppression(ref)).resolves.toBeNull();
+    },
+  );
+});

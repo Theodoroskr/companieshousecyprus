@@ -29,6 +29,13 @@
       "when": 1797715474567,
       "tag": "0003_official_linked_slugs_respect_suppressions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798295533220,
+      "tag": "0004_harden_watch_dates_reports_and_screening_records",
+      "breakpoints": true
     }
   ]
 }

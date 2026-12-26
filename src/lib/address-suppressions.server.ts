@@ -60,6 +60,9 @@ export async function listAddressSuppressions(): Promise<AddressCompany[]> {
 
 export async function findCompanyForSuppression(ref: string): Promise<AddressCompany | null> {
   const p = parseCompanyRef(ref);
+  // A page-link slug only ever contains letters, digits and hyphens. Anything
+  // else is not a company reference and must not reach the lookup filter.
+  if (p.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)) return null;
   let q = adminClient().from("companies").select(COLS).limit(1);
   q = p.slug ? q.or(`slug.eq.${p.slug},canonical_slug.eq.${p.slug}`) : q.eq("reg_number", Number(p.regNumber)).eq("type_code", p.typeCode!);
   const { data, error } = await q.maybeSingle();

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { normalizeCompanySlug } from "@/lib/slug";
+import { escapeLikePattern, quoteFilterValue } from "@/lib/like-pattern";
 
 export type SuppressionStatus = "active" | "lifted";
 
@@ -39,7 +40,7 @@ export async function listSuppressions(input: { search?: string; status?: Suppre
 
   const search = (input.search ?? "").trim();
   if (search) {
-    const like = `%${search.replace(/[%_]/g, "")}%`;
+    const like = quoteFilterValue(`%${escapeLikePattern(search.slice(0, 200))}%`);
     query = query.or(
       `person_name.ilike.${like},company_slug.ilike.${like},requester_email.ilike.${like}`,
     );

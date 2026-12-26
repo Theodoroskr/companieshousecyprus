@@ -416,8 +416,10 @@ export const adminResendDocuments = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { assertSupport } = await import("@/lib/admin.server");
     await assertSupport(context.userId);
+    const { cleanStaffEmailText } = await import("@/lib/staff-email-text");
+    const note = cleanStaffEmailText(data.note, { label: "The message", maxLength: 2000, multiline: true }) || null;
     const { resendOrderDocuments } = await import("@/lib/orders.server");
-    return resendOrderDocuments(data.reference.trim(), data.note);
+    return resendOrderDocuments(data.reference.trim(), note);
   });
 
 /** Admin/support: raise a custom payable charge (description, amount, optional VAT) linked to an order. */
@@ -432,8 +434,11 @@ export const adminCreateCustomCharge = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { assertSupport } = await import("@/lib/admin.server");
     await assertSupport(context.userId);
+    const { cleanStaffEmailText } = await import("@/lib/staff-email-text");
+    const description = cleanStaffEmailText(data.description, { label: "The description", maxLength: 200 });
+    if (!description) throw new Error("Add a description");
     const { createCustomChargeOrder } = await import("@/lib/orders.server");
-    return createCustomChargeOrder({ sourceReference: data.reference, description: data.description, netCents: Math.round(data.netCents), applyVat: !!data.applyVat, notify: data.notify !== false });
+    return createCustomChargeOrder({ sourceReference: data.reference, description, netCents: Math.round(data.netCents), applyVat: !!data.applyVat, notify: data.notify !== false });
   });
 
 /** Admin/support: issue and email a standalone payment link for a Structure Report Enhanced with an open price. */
@@ -461,9 +466,17 @@ export const adminCreateStructureReportEnhancedLink = createServerFn({ method: "
   )
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { assertSupport } = await import("@/lib/admin.server");
+    const { assertSupport, readStaffContext } = await import("@/lib/admin.server");
     await assertSupport(context.userId);
-    const { createStructureReportEnhancedOrder } = await import("@/lib/orders.server");
+    const { createStructureReportEnhancedOrder, isExistingCustomerEmail } = await import("@/lib/orders.server");
+    // Support agents may only send a payment link to someone who is already a
+    // customer; only an administrator can send one to a brand-new address.
+    const { isAdmin } = await readStaffContext(context.userId);
+    if (!isAdmin && data.notify !== false && !(await isExistingCustomerEmail(data.email))) {
+      throw new Error(
+        "This address has no earlier order with us, so only an administrator can email it a payment link.",
+      );
+    }
     return createStructureReportEnhancedOrder({
       fullName: data.fullName,
       email: data.email,

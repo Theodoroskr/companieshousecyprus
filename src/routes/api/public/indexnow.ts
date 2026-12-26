@@ -1,20 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getIndexNowStatus, runIndexNowBatch } from "@/lib/indexnow.server";
+import { runIndexNowBatch } from "@/lib/indexnow.server";
 
 /**
  * IndexNow batch submitter. Called by the scheduled job with the platform
- * cron secret in the Authorization header. GET returns a read-only status
- * report with no customer data.
+ * cron secret in the Authorization header. The job's status is private and
+ * is read by administrators through a server function, not from this URL.
  */
 
 export const Route = createFileRoute("/api/public/indexnow")({
   server: {
     handlers: {
-      GET: async () => {
-        return Response.json(await getIndexNowStatus(), {
-          headers: { "cache-control": "no-store" },
-        });
-      },
       POST: async ({ request }) => {
         const { authorizeScheduler } = await import("@/lib/job-secret.server");
         const unauthorized = await authorizeScheduler(request, "indexnow");

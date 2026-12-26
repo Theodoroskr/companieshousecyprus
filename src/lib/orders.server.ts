@@ -1413,6 +1413,20 @@ export type StandalonePaymentLinkInput = {
   notify?: boolean;
 };
 
+/** True when the address already belongs to a customer with an earlier order. */
+export async function isExistingCustomerEmail(email: string): Promise<boolean> {
+  const value = email.trim().toLowerCase();
+  if (!value) return false;
+  const { escapeLikePattern } = await import("@/lib/like-pattern");
+  const { data, error } = await ordersClient()
+    .from("orders")
+    .select("id")
+    .ilike("email", escapeLikePattern(value))
+    .limit(1);
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
 /** Validates and normalises input for a standalone open-price payment link order. */
 export function validateStandalonePaymentLinkInput(input: StandalonePaymentLinkInput) {
   const fullName = input.fullName.trim().slice(0, 160);

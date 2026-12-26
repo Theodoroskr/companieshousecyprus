@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getSitemapMonitorHistory } from "@/lib/admin.functions";
+import { getIndexNowJobStatus, getSitemapMonitorHistory } from "@/lib/admin.functions";
 
 type Sitemap = {
   url: string;
@@ -137,11 +137,7 @@ function SitemapHealthPage() {
 
   const indexNow = useQuery<IndexNowStatus>({
     queryKey: ["indexnow-status"],
-    queryFn: async () => {
-      const res = await fetch("/api/public/indexnow");
-      if (!res.ok) throw new Error(`IndexNow status failed (${res.status})`);
-      return res.json();
-    },
+    queryFn: () => getIndexNowJobStatus(),
     refetchOnWindowFocus: false,
   });
 

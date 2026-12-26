@@ -55,12 +55,14 @@ export const importOfficialsBatch = createServerFn({ method: "POST" })
     return insertOfficials(data.runId, data.rows);
   });
 
-export const clearOfficials = createServerFn({ method: "POST" })
+/** Admin-only: state of the search-engine notification job. */
+export const getIndexNowJobStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { assertAdmin, truncateOfficials } = await import("@/lib/admin.server");
+    const { assertAdmin } = await import("@/lib/admin.server");
     await assertAdmin(context.userId);
-    return truncateOfficials();
+    const { getIndexNowStatus } = await import("@/lib/indexnow.server");
+    return getIndexNowStatus();
   });
 
 export const refreshOfficialsCount = createServerFn({ method: "POST" })
