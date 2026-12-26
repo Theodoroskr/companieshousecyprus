@@ -14,10 +14,33 @@ import {
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 
-const TITLE = "Cyprus Companies Registry | Free Company Search";
+const TITLE = "Registrar of Companies Cyprus: Registry Guide & Free Search";
 const DESCRIPTION =
-  "Free Cyprus companies registry search: status, registration number, type and registered office. Directors, shareholders, certificates and reports are paid, delivered digitally.";
+  "How the Cyprus Registrar of Companies register works: HE, EE and AE numbers, what is free and what is paid, plus a free company search. Independent service.";
 const CANONICAL = "https://companieshousecyprus.com/cyprus-companies-registry";
+
+const REGISTRY_FAQS = [
+  {
+    q: "Is searching the Cyprus companies registry free?",
+    a: "Yes. Searching by company name or registration number and viewing a company profile — status, entity type, registration date and registered office — is free and needs no account. Directors, secretaries and shareholders are not shown on free profiles; they are included in the paid certificates and reports.",
+  },
+  {
+    q: "Is this the official Registrar of Companies website?",
+    a: "No. Companies House Cyprus is an independent service operated by Infocredit Group Limited. The official authority is the Department of Registrar of Companies and Intellectual Property, which maintains the register and issues the certificates we order on your behalf.",
+  },
+  {
+    q: "Where does the registry data come from?",
+    a: "From the records published by the Cyprus Department of Registrar of Companies and Intellectual Property. Nothing is inferred or estimated.",
+  },
+  {
+    q: "What is a Cyprus registration number?",
+    a: "A Registrar number prefixed by entity type: HE for limited companies, EE for business names, AE for overseas companies, and P or BN for partnerships. You can search by number, with or without the prefix, or by name.",
+  },
+  {
+    q: "How long does an official certificate take?",
+    a: "Company profiles and structure reports are usually produced the same business day. Certified Registrar certificates are typically delivered in one to two business days by email.",
+  },
+];
 
 export const Route = createFileRoute("/cyprus-companies-registry")({
   head: () => ({
@@ -49,7 +72,7 @@ export const Route = createFileRoute("/cyprus-companies-registry")({
             {
               "@type": "ListItem",
               position: 2,
-              name: "Cyprus companies registry",
+              name: "Registrar of Companies Cyprus",
               item: CANONICAL,
             },
           ],
@@ -60,40 +83,11 @@ export const Route = createFileRoute("/cyprus-companies-registry")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: "Is searching the Cyprus companies registry free?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Yes. Searching company names and registration numbers, and viewing company profiles with status, registered office and officials & owners on record, is free and requires no account. Only official Registrar certificates and reports are paid.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Where does the registry data come from?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Every field is sourced from the Cyprus Department of Registrar of Companies and Intellectual Property. Nothing is inferred or estimated.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "What is a Cyprus registration number?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Cyprus entities carry a Registrar number prefixed by entity type, for example HE for limited companies, C for older company records, EE for business names and S for partnerships. You can search by number or by name.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "How long does an official certificate take?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Company profiles and structure reports are usually produced the same business day. Certified Registrar certificates are typically delivered in one to two business days by email.",
-              },
-            },
-          ],
+          mainEntity: REGISTRY_FAQS.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
         }),
       },
     ],
@@ -114,8 +108,8 @@ const SEARCHABLE = [
   },
   {
     icon: Users,
-    title: "Officials and owners on record",
-    body: "Directors, secretaries and recorded owners for each entity, as filed with the Registrar.",
+    title: "Officials and owners in paid reports",
+    body: "Directors, secretaries and shareholders are not shown on free profiles. They are included in the official certificates and reports you can order for each entity.",
   },
   {
     icon: MapPin,
@@ -138,7 +132,7 @@ const HOW_RESULTS_WORK = [
   {
     step: "3",
     title: "Open the company profile",
-    body: "The profile adds company age, registry status, registered office, officials and owners on record, and district — all on one page.",
+    body: "The free profile adds company age, registry status, entity type, registered office and district — all on one page.",
   },
   {
     step: "4",
@@ -167,11 +161,10 @@ const TRUST = [
 
 const ENTITY_PREFIXES = [
   ["HE", "Limited companies"],
-  ["C", "Legacy company records"],
   ["EE", "Business names"],
-  ["S", "Partnerships"],
   ["AE", "Overseas companies"],
-  ["ΕΕ", "Greek-script filings"],
+  ["P", "Partnerships"],
+  ["BN", "Partnerships recorded under a BN number"],
 ];
 
 function RegistryLandingPage() {
@@ -194,18 +187,19 @@ function RegistryLandingPage() {
               </li>
               <li aria-hidden="true">/</li>
               <li aria-current="page" className="text-primary-foreground">
-                Cyprus companies registry
+                Registrar of Companies Cyprus
               </li>
             </ol>
           </nav>
 
           <h1 className="mt-6 text-4xl font-bold leading-[1.12] tracking-tight text-primary-foreground md:text-5xl">
-            Cyprus companies registry <span className="text-gradient-copper">search</span>
+            Registrar of Companies Cyprus: <span className="text-gradient-copper">the register explained</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-primary-foreground/80">
-            Look up any company registered in Cyprus — status, registration number, type and registered office — using
-            data from the official Registrar of Companies. Directors, shareholders and detailed reports are paid. Free to
-            search, no account needed.
+            The Department of Registrar of Companies and Intellectual Property keeps the official register of every
+            Cyprus company, business name, partnership and overseas company. This independent guide explains what the
+            register holds and lets you search it free, with no account — status, registration number, type and
+            registered office. Directors, shareholders and detailed reports are paid.
           </p>
 
           <form
@@ -243,7 +237,7 @@ function RegistryLandingPage() {
       <section className="mx-auto max-w-7xl px-4 py-20">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">What you can search</p>
         <h2 className="mt-3 max-w-2xl text-3xl font-bold text-foreground">
-          Everything the Registrar records about a Cyprus entity
+          What the Registrar of Companies records about a Cyprus entity
         </h2>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {SEARCHABLE.map((item) => (
@@ -335,27 +329,10 @@ function RegistryLandingPage() {
         <div className="mx-auto max-w-3xl px-4 py-20">
           <h2 className="text-3xl font-bold text-foreground">Cyprus registry questions</h2>
           <dl className="mt-8 space-y-6">
-            {[
-              [
-                "Is searching the Cyprus companies registry free?",
-                "Yes. Name and number searches, plus company profiles with status, registered office and officials & owners on record, are free and need no account. Only certificates and reports are paid.",
-              ],
-              [
-                "Where does the data come from?",
-                "Every field is sourced from the Cyprus Department of Registrar of Companies and Intellectual Property. Nothing is inferred or estimated.",
-              ],
-              [
-                "What is a Cyprus registration number?",
-                "A Registrar number prefixed by entity type — HE for limited companies, C for legacy company records, EE for business names, S for partnerships. You can search by number or by name.",
-              ],
-              [
-                "How long does an official certificate take?",
-                "Profiles and structure reports are usually produced the same business day. Certified Registrar certificates are typically delivered in one to two business days by email.",
-              ],
-            ].map(([question, answer]) => (
-              <div key={question}>
-                <dt className="font-display font-semibold text-foreground">{question}</dt>
-                <dd className="mt-1.5 text-sm text-muted-foreground">{answer}</dd>
+            {REGISTRY_FAQS.map((faq) => (
+              <div key={faq.q}>
+                <dt className="font-display font-semibold text-foreground">{faq.q}</dt>
+                <dd className="mt-1.5 text-sm text-muted-foreground">{faq.a}</dd>
               </div>
             ))}
           </dl>

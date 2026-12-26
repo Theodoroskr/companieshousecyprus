@@ -9,9 +9,9 @@ import {
   type FilingEntry,
 } from "@/lib/registry-filings.functions";
 
-const TITLE = "Cyprus Company Search — Free Cyprus Corporate Registry";
+const TITLE = "Cyprus Corporate Registry: Daily Filings & New Companies";
 const DESCRIPTION =
-  "Free Cyprus company search across the Cyprus corporate registry — Nicosia, Limassol, Larnaca, Paphos, Famagusta and Kyrenia. Daily filings, no account needed.";
+  "New Cyprus company registrations and status changes day by day, from the Registrar's published records across all six districts. Free to browse, no account needed.";
 const CANONICAL = "https://companieshousecyprus.com/cyprus-corporate-registry";
 
 const FAQS = [
@@ -195,13 +195,13 @@ function CorporateRegistryPage() {
             <span aria-current="page">Cyprus corporate registry</span>
           </nav>
           <h1 className="mt-4 text-3xl sm:text-4xl">
-            Cyprus company search — the Cyprus corporate registry
+            Cyprus corporate registry — daily filings and new companies
           </h1>
           <p className="mt-3 max-w-2xl text-primary-foreground/80">
-            Free Cyprus company search by name or HE number across every entity on the Cyprus
-            corporate registry, in Nicosia, Limassol, Larnaca, Paphos, Famagusta and Kyrenia. Follow
-            registry filings day by day — new incorporations and status changes as recorded by the
-            Department of Registrar of Companies and Intellectual Property.
+            Follow Cyprus corporate registry filings day by day — new incorporations and status
+            changes as recorded by the Department of Registrar of Companies and Intellectual
+            Property, in Nicosia, Limassol, Larnaca, Paphos, Famagusta and Kyrenia. Looking for one
+            company? Search free by name or HE number below.
           </p>
 
           <form

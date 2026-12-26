@@ -6,10 +6,10 @@ import ogPreview from "@/assets/og-preview.mp4.asset.json";
 const HOME_VIDEO_URL = `https://companieshousecyprus.com${ogPreview.url}`;
 
 export const HOME_TITLE =
-  "Companies House Cyprus | Free Company Search & Certificates";
+  "Companies House Cyprus | Free Cyprus Company Search";
 
 export const HOME_DESCRIPTION =
-  "Independent Cyprus company lookup — search free by name or HE number, no account. View status and registered office, or order Registrar certificates and reports.";
+  "Free Cyprus company search by name or HE number, no account. Independent lookup: view status and registered office, or order Registrar certificates and reports.";
 
 export const HOME_CANONICAL_URL = "https://companieshousecyprus.com/";
 

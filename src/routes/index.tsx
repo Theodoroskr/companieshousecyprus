@@ -170,7 +170,7 @@ function HomePage() {
           </span>
 
           <h1 className="mt-8 text-4xl font-bold leading-[1.12] tracking-tight text-primary-foreground md:text-5xl lg:text-6xl">
-            Companies House Cyprus: <span className="text-gradient-copper">Free Company Search</span>
+            Companies House Cyprus: <span className="text-gradient-copper">Free Cyprus Company Search</span>
           </h1>
 
 
@@ -178,7 +178,7 @@ function HomePage() {
 
           <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/80">
             An independent Cyprus company lookup built on published Registrar data — free to search by company name
-            (English or Greek) or registry number (HE, AE, B, S) with no account. View status, registration date,
+            (English or Greek) or registry number (HE, EE, AE) with no account. View status, registration date,
             entity type and registered office on every record, or order official Registrar certificates, Company Profile
             Reports and Credit Reports directly from the company page.
           </p>
@@ -392,8 +392,9 @@ function HomePage() {
             </p>
             <p>
               Every entity on the register carries a unique registry number — <strong className="text-foreground">HE</strong> for
-              limited companies, <strong className="text-foreground">S</strong>/<strong className="text-foreground">B</strong> for
-              partnerships and business names, <strong className="text-foreground">AE</strong> for overseas companies — together
+              limited companies, <strong className="text-foreground">EE</strong> for business names,{" "}
+              <strong className="text-foreground">AE</strong> for overseas companies and{" "}
+              <strong className="text-foreground">P</strong> for partnerships — together
               with its registration date, registered office, status (active, dissolved, struck off) and its directors,
               secretary and shareholders as filed. This is the data lenders, counterparties and regulators mean when they
               ask you to “check Companies House in Cyprus”.
@@ -417,7 +418,12 @@ function HomePage() {
               <Link to="/cyprus-corporate-registry" className="text-accent underline">
                 Cyprus corporate registry
               </Link>{" "}
-              day by day — new incorporations and status changes as they are recorded.
+              day by day — new incorporations and status changes as they are recorded. For how the official register
+              is organised and what it holds, read our{" "}
+              <Link to="/cyprus-companies-registry" className="text-accent underline">
+                Registrar of Companies Cyprus guide
+              </Link>
+              .
             </p>
           </div>
         </div>
@@ -425,7 +431,7 @@ function HomePage() {
         {/* Registry number formats */}
         <div className="mt-12 rounded-xl border bg-sand p-6 md:p-8">
           <h3 className="font-display text-lg font-semibold text-foreground">
-            Cyprus registry number formats — HE, S, B and the rest
+            Cyprus registry number formats — HE, EE, AE and the rest
           </h3>
           <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
             Every entity on the Cyprus register carries a prefixed registry number. The prefix tells you the entity
@@ -434,11 +440,10 @@ function HomePage() {
           <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["HE", "Private and public limited companies — the most common Cyprus entity."],
-              ["C", "Legacy company records issued before the current HE numbering."],
-              ["S", "Partnerships — general and limited."],
-              ["B", "Business names (trading names) registered by a person or company."],
-              ["EE", "Business name filings recorded in Greek script."],
+              ["EE", "Business names (trading names) registered by a person or company."],
               ["AE", "Overseas companies and branches registered in Cyprus."],
+              ["P", "Partnerships — general and limited."],
+              ["BN", "Partnerships recorded under a BN number."],
             ].map(([prefix, meaning]) => (
               <div key={prefix} className="rounded-lg border bg-card p-4">
                 <dt className="font-mono text-base font-bold text-accent">{prefix}</dt>
@@ -573,7 +578,7 @@ function HomePage() {
               },
               {
                 title: "2. Open the company profile",
-                body: "See registration date, company age, registered office, officials and owners where we hold them, plus the documents available for that entity.",
+                body: "See status, registration date, company age and registered office free, plus the certificates and reports available for that entity — directors and shareholders are in the paid reports.",
               },
               {
                 title: "3. Order and receive",
@@ -645,7 +650,7 @@ function HomePage() {
         <p className="mt-6 text-sm text-muted-foreground">
           More detail on coverage and sources on our{" "}
           <Link to="/about" className="text-accent underline">about page</Link>, or see the{" "}
-          <Link to="/cyprus-companies-registry" className="text-accent underline">Cyprus companies registry guide</Link>.
+          <Link to="/cyprus-companies-registry" className="text-accent underline">Registrar of Companies Cyprus guide</Link>.
         </p>
       </section>
 
